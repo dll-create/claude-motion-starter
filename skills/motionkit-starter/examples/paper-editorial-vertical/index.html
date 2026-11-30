@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Why short meetings win</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      /* A complete 9:16 vertical Shorts/Reels example with synced captions. Rewrite the scenes for your content. */
+      @font-face { font-family: "Fraunces"; font-weight: 600; font-style: normal; src: url("fonts/fraunces-latin-600-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 400; font-style: normal; src: url("fonts/inter-latin-400-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 700; font-style: normal; src: url("fonts/inter-latin-700-normal.woff2") format("woff2"); }
+
+      /* Style tokens: Paper Editorial */
+      :root {--bg: #f4efe6;--bg2: #f4efe6;--ink: #1f1b16;--accent: #b4532a;--muted: #857b6d;--surface: #e6ddcd;--head: "Fraunces", serif;--body: "Inter", sans-serif;--weight: 600;--radius: 4px;}
+      :root { --on-accent: #ffffff; --glow: rgba(255, 255, 255, 0.5); }
+      .stage.has-pic h1 { font-size: 104px; } .stage.has-pic h2 { font-size: 72px; }
+      .line .trace, .line .base, .bar, .rule, .side, .card, .step { filter: url(#sketch); }
+
+      html, body { margin: 0; padding: 0; width: 1920px; height: 1080px; background: var(--bg); color: var(--ink); font-family: var(--body); overflow: hidden; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+      #backdrop { position: absolute; inset: 0; background: linear-gradient(135deg, var(--bg), var(--bg2)); }
+      .clip { position: absolute; inset: 0; box-sizing: border-box; padding: 110px 140px; display: flex; flex-direction: column; justify-content: center; gap: 40px; opacity: 0; visibility: hidden; }
+      .label { display: block; font-size: 30px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+      h1, h2 { display: block; margin: 0; font-family: var(--head); font-weight: var(--weight); line-height: 1.05; max-width: 1500px; }
+      h1 { font-size: 140px; }
+      h2 { font-size: 84px; }
+      p { display: block; margin: 0; font-size: 44px; line-height: 1.35; color: var(--muted); max-width: 1250px; }
+      .big { display: block; font-family: var(--head); font-weight: var(--weight); font-size: 360px; line-height: 0.9; }
+      .big small { font-size: 0.4em; margin-left: 0.08em; }
+      .chart { display: flex; align-items: flex-end; gap: 48px; height: 500px; box-sizing: border-box; }
+      .col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: 16px; }
+      .plot { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 16px; padding-top: 96px; box-sizing: border-box; }
+      .plot .bar, .plot .value { flex: none; }
+      .bar { display: block; width: 100%; background: var(--surface); border-radius: var(--radius); transform-origin: 50% 100%; box-sizing: border-box; }
+      .bar.is-key { background: var(--accent); }
+      .value { font-size: 44px; font-weight: 700; }
+      .name { font-size: 30px; color: var(--muted); }
+      .steps { display: flex; flex-direction: column; gap: 26px; box-sizing: border-box; }
+      .step { display: flex; align-items: center; gap: 34px; padding: 30px 38px; background: var(--surface); border-radius: var(--radius); font-size: 46px; box-sizing: border-box; }
+      .step b { display: flex; align-items: center; justify-content: center; flex: none; width: 76px; height: 76px; border-radius: var(--radius); background: var(--accent); color: var(--bg); font-size: 40px; box-sizing: border-box; }
+      .quote { display: block; font-family: var(--head); font-weight: var(--weight); font-size: 92px; line-height: 1.15; max-width: 1500px; }
+      .by { display: block; font-size: 36px; color: var(--accent); }
+      .stage { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 40px; align-items: inherit; box-sizing: border-box; }
+      .stage p { font-size: 48px; }
+      .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.14em; margin-bottom: -0.14em; }
+      .wi { display: inline-block; }
+      .hl { color: var(--accent); }
+      .icon { display: block; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+      .icon path { stroke-dasharray: 1; }
+      #decor { position: absolute; inset: 0; overflow: hidden; }
+      .blob { position: absolute; width: 900px; height: 900px; border-radius: 50%; background: radial-gradient(closest-side, var(--glow), transparent); }
+      #progress { position: absolute; left: 0; bottom: 0; width: 100%; height: 10px; background: var(--accent); transform-origin: 0 50%; }
+      .orn { position: absolute; right: 0; top: 0; width: 640px; height: 640px; fill: none; stroke: var(--accent); stroke-width: 3; opacity: 0.55; }
+      .orn circle { stroke-dasharray: 1; }
+      .wash { position: absolute; inset: 0; background: var(--accent); transform-origin: 0 50%; }
+      .on-wash .label, .on-wash h2 { color: var(--on-accent); background: none; border-color: var(--on-accent); }
+      .section-title { font-size: 128px; }
+      .rule { display: block; width: 220px; height: 8px; background: var(--accent); transform-origin: 0 50%; }
+      .split { display: grid; grid-template-columns: auto 1fr; gap: 90px; align-items: center; width: 100%; text-align: left; }
+      .split .side-text { display: flex; flex-direction: column; gap: 30px; align-items: flex-start; }
+      .split .side-text p { margin: 0; font-size: 56px; line-height: 1.25; color: var(--ink); max-width: 900px; }
+      .tile { display: flex; align-items: center; justify-content: center; flex: none; width: 120px; height: 120px; border-radius: var(--radius); background: var(--accent); color: var(--on-accent); box-sizing: border-box; }
+      .tile .icon { width: 68px; height: 68px; }
+      .chart { justify-content: center; }
+      .col { max-width: 520px; }
+      .cards { display: flex; gap: 40px; align-self: stretch; text-align: left; box-sizing: border-box; }
+      .card { flex: 1; display: flex; flex-direction: column; gap: 22px; padding: 44px; background: var(--surface); border-radius: var(--radius); box-sizing: border-box; }
+      .card h3 { display: block; margin: 0; font-family: var(--head); font-weight: var(--weight); font-size: 50px; line-height: 1.1; }
+      .card p { font-size: 36px; line-height: 1.3; max-width: none; margin: 0; }
+      .compare { position: relative; display: flex; gap: 48px; align-self: stretch; text-align: left; box-sizing: border-box; }
+      .side { position: relative; flex: 1; display: flex; flex-direction: column; gap: 20px; padding: 50px 54px; background: var(--surface); border-radius: var(--radius); border: 5px solid transparent; box-sizing: border-box; }
+      .side.is-key { border-color: var(--accent); }
+      .side .name { font-size: 32px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; text-align: left; }
+      .side .fig { display: block; font-family: var(--head); font-weight: var(--weight); font-size: 132px; line-height: 1; }
+      .side p { font-size: 46px; max-width: none; color: var(--ink); margin: 0; }
+      .side .tick { position: absolute; right: 30px; top: 30px; width: 64px; height: 64px; color: var(--accent); }
+      .vs { position: absolute; left: 50%; top: 50%; width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--accent); color: var(--on-accent); font-size: 34px; font-weight: 700; box-sizing: border-box; }
+      .stage.has-pic { flex-direction: row; align-items: center; gap: 84px; text-align: left; }
+      .stage.has-pic.pic-left { flex-direction: row-reverse; }
+      .pic-text { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 36px; align-items: flex-start; }
+      .pic { flex: none; width: 760px; height: 570px; border-radius: 26px; overflow: hidden; box-shadow: 0 34px 90px rgba(0, 0, 0, 0.22); box-sizing: border-box; }
+      .pic.is-wide { width: 900px; height: 675px; }
+      .pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+      .stage.has-pic .quote { font-size: 64px; }
+      .stage.has-pic p { margin: 0; }
+      .line { display: block; width: 100%; height: 520px; overflow: visible; }
+      .line .trace { fill: none; stroke: var(--accent); stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+      .line .base { stroke: var(--muted); stroke-width: 3; opacity: 0.5; }
+      .line .dot { fill: var(--bg); stroke: var(--accent); stroke-width: 6; }
+      .line .dot.is-key { fill: var(--accent); }
+      .line text { fill: var(--ink); font-family: var(--body); font-size: 36px; font-weight: 700; text-anchor: middle; }
+      .line text.nm { fill: var(--muted); font-size: 28px; font-weight: 400; }
+      .mark { display: block; height: 150px; font-family: var(--head); font-weight: var(--weight); font-size: 320px; line-height: 1; color: var(--accent); }
+      .cta { display: block; width: fit-content; padding: 22px 44px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 44px; font-weight: 700; box-sizing: border-box; }
+
+      /* Paper Editorial */
+      .label { border-top: 3px solid var(--accent); padding-top: 18px; align-self: flex-start; }
+      h1, h2 { letter-spacing: -0.02em; }
+
+      /* Format: Vertical Shorts/Reels (9:16) */
+      html, body, #root { width: 1080px; height: 1920px; }
+      .clip { padding: 140px 76px 260px; gap: 36px; }
+      h1 { font-size: 96px; max-width: 928px; }
+      h2 { font-size: 66px; max-width: 928px; }
+      .section-title { font-size: 88px; }
+      p, .stage p { font-size: 40px; max-width: 928px; }
+      .big { font-size: 210px !important; }
+      .split { grid-template-columns: 1fr; gap: 40px; }
+      .split .side-text p { font-size: 44px; max-width: 928px; }
+      .chart { height: 640px; gap: 20px; }
+      .value { font-size: 34px; }
+      .name { font-size: 26px; }
+      .steps { gap: 22px; }
+      .step { font-size: 36px; padding: 26px 30px; gap: 24px; }
+      .step b { width: 62px; height: 62px; font-size: 32px; }
+      .cards { flex-direction: column; gap: 22px; }
+      .card { padding: 30px 32px; gap: 14px; }
+      .card h3 { font-size: 38px; }
+      .card p { font-size: 28px; }
+      .compare { flex-direction: column; gap: 26px; }
+      .side { padding: 36px 40px; }
+      .side .fig { font-size: 94px; }
+      .side p { font-size: 34px; }
+      .vs { width: 78px; height: 78px; margin: -39px 0 0 -39px; font-size: 28px; }
+      .stage.has-pic, .stage.has-pic.pic-left { flex-direction: column; gap: 44px; align-items: stretch; }
+      .pic, .pic.is-wide { width: 100%; height: 600px; }
+      .stage.has-pic h1 { font-size: 82px; }
+      .stage.has-pic h2 { font-size: 58px; }
+      .quote { font-size: 64px; max-width: 928px; }
+      .stage.has-pic .quote { font-size: 50px; }
+      .mark { height: 100px; font-size: 210px; }
+      .line { height: 460px; }
+      .cta { font-size: 36px; padding: 20px 36px; }
+      #blob-a { left: -320px !important; top: -280px !important; }
+      #blob-b { left: 420px !important; top: 1180px !important; }
+      #captions { position: absolute; left: 64px; right: 64px; bottom: 210px; z-index: 6; display: flex; justify-content: center; align-items: flex-end; pointer-events: none; }
+      .cap { position: absolute; bottom: 0; max-width: 92%; text-align: center; padding: 14px 28px; border-radius: 16px; background: rgba(16, 15, 13, 0.84); color: #ffffff; font-family: var(--body); font-size: 34px; font-weight: 700; line-height: 1.3; opacity: 0; visibility: hidden; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28); }
+      #sweep-a, #sweep-b { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
+      #sweep-b { background: var(--ink); }
+      #sweep-a { background: var(--accent); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1080" data-height="1920" data-duration="34.7">
+      <div id="backdrop"></div>
+      <div id="decor"><div class="blob" id="blob-a" style="left: -260px; top: -320px"></div><div class="blob" id="blob-b" style="left: 1180px; top: 420px"></div></div>
+      <div id="frame"></div>
+      <svg width="0" height="0" style="position: absolute" aria-hidden="true"><filter id="sketch" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+
+      <section id="s1-title" class="clip" data-start="0" data-duration="4.5" data-track-index="1">
+        <div class="stage has-pic" id="s1-title-stage">
+          <div class="pic-text">
+          <div class="label in">Field notes</div>
+          <h1 class="reveal"><span class="w"><span class="wi">Why</span></span> <span class="w"><span class="wi hl">short</span></span> <span class="w"><span class="wi hl">meetings</span></span> <span class="w"><span class="wi">win</span></span></h1>
+          <p class="in">What one team learned from cutting every meeting to 25 minutes.</p>
+          </div>
+          <div class="pic" id="s1-title-pic"><img src="images/s1-title.png" alt=""></div>
+        </div>
+      </section>
+
+      <section id="s2-stat" class="clip" data-start="4.5" data-duration="5" data-track-index="1">
+        <div class="stage" id="s2-stat-stage">
+          <div class="split">
+            <div class="big in" style="font-size: 330px"><span id="s2-stat-number">25</span><small>min</small></div>
+            <div class="side-text"><div class="tile"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z"/><path pathLength="1" d="M12 7v5l3 2"/></svg></div><span class="rule"></span><p class="in">The new default length for every recurring meeting</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="s3-chart" class="clip" data-start="9.5" data-duration="7.1" data-track-index="1">
+        <div class="stage" id="s3-chart-stage">
+          <h2 class="reveal"><span class="w"><span class="wi">Hours</span></span> <span class="w"><span class="wi">in</span></span> <span class="w"><span class="wi">meetings</span></span> <span class="w"><span class="wi">per</span></span> <span class="w"><span class="wi">person,</span></span> <span class="w"><span class="wi">per</span></span> <span class="w"><span class="wi">week</span></span></h2>
+          <div class="chart">
+            <div class="col"><div class="plot"><div class="value">14</div><span class="bar" style="height: 100%"></span></div><div class="name">Jan</div></div>
+            <div class="col"><div class="plot"><div class="value">12</div><span class="bar" style="height: 85.7%"></span></div><div class="name">Feb</div></div>
+            <div class="col"><div class="plot"><div class="value">9</div><span class="bar" style="height: 64.3%"></span></div><div class="name">Mar</div></div>
+            <div class="col is-key-col"><div class="plot"><div class="value">7</div><span class="bar is-key" style="height: 50%"></span></div><div class="name">Apr</div></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="s4-steps" class="clip" data-start="16.6" data-duration="6.9" data-track-index="1">
+        <div class="stage" id="s4-steps-stage">
+          <h2 class="reveal"><span class="w"><span class="wi">What</span></span> <span class="w"><span class="wi">changed</span></span></h2>
+          <div class="steps">
+            <div class="step"><b>1</b><span>Agenda in the invite, or no meeting</span></div>
+            <div class="step"><b>2</b><span>One decision per meeting</span></div>
+            <div class="step"><b>3</b><span>Notes posted within the hour</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="s5-quote" class="clip" data-start="23.5" data-duration="6.2" data-track-index="1">
+        <div class="stage" id="s5-quote-stage">
+          <span class="mark">“</span>
+          <div class="quote reveal"><span class="w"><span class="wi">We</span></span> <span class="w"><span class="wi">stopped</span></span> <span class="w"><span class="wi">meeting</span></span> <span class="w"><span class="wi">to</span></span> <span class="w"><span class="wi">find</span></span> <span class="w"><span class="wi">out</span></span> <span class="w"><span class="wi">what</span></span> <span class="w"><span class="wi">the</span></span> <span class="w"><span class="wi">meeting</span></span> <span class="w"><span class="wi">was</span></span> <span class="w"><span class="wi">about.</span></span></div>
+          <div class="by in">Team retrospective, April</div>
+        </div>
+      </section>
+
+      <section id="s6-takeaway" class="clip" data-start="29.7" data-duration="5" data-track-index="1">
+        <svg class="orn" viewBox="0 0 640 640" aria-hidden="true"><circle pathLength="1" cx="640" cy="0" r="240"/><circle pathLength="1" cx="640" cy="0" r="380"/><circle pathLength="1" cx="640" cy="0" r="520"/></svg>
+        <div class="stage" id="s6-takeaway-stage">
+          <div class="label in">Takeaway</div>
+          <h2 class="reveal"><span class="w"><span class="wi">Shorter</span></span> <span class="w"><span class="wi">by</span></span> <span class="w"><span class="wi">default,</span></span> <span class="w"><span class="wi">longer</span></span> <span class="w"><span class="wi">on</span></span> <span class="w"><span class="wi">request</span></span></h2>
+          <p class="in">Start with 25 minutes. Ask for more only when the agenda needs it.</p>
+        </div>
+      </section>
+
+      <div id="captions" aria-hidden="true">
+        <span class="cap" id="cap-0">Why short meetings win.</span>
+        <span class="cap" id="cap-1">What one team learned from cutting</span>
+        <span class="cap" id="cap-2">every meeting to 25 minutes.</span>
+        <span class="cap" id="cap-3">25min.</span>
+        <span class="cap" id="cap-4">The new default length for every</span>
+        <span class="cap" id="cap-5">recurring meeting</span>
+        <span class="cap" id="cap-6">Hours in meetings per person, per</span>
+        <span class="cap" id="cap-7">week.</span>
+        <span class="cap" id="cap-8">Jan is 14, Feb is 12, Mar is 9,</span>
+        <span class="cap" id="cap-9">Apr is 7.</span>
+        <span class="cap" id="cap-10">What changed: Agenda in the</span>
+        <span class="cap" id="cap-11">invite, or no meeting.</span>
+        <span class="cap" id="cap-12">One decision per meeting.</span>
+        <span class="cap" id="cap-13">Notes posted within the hour.</span>
+        <span class="cap" id="cap-14">We stopped meeting to find out</span>
+        <span class="cap" id="cap-15">what the meeting was about.</span>
+        <span class="cap" id="cap-16">— Team retrospective, April</span>
+        <span class="cap" id="cap-17">Shorter by default, longer on</span>
+        <span class="cap" id="cap-18">request.</span>
+        <span class="cap" id="cap-19">Start with 25 minutes.</span>
+        <span class="cap" id="cap-20">Ask for more only when the agenda</span>
+        <span class="cap" id="cap-21">needs it.</span>
+      </div>
+
+      <div id="sweep-b"></div>
+      <div id="sweep-a"></div>
+      <div id="progress"></div>
+    </div>
+    <script>
+      // Motion profile: Paper Editorial
+      const MOTION = {"enter":"rise","ease":"power2.out","dur":0.8,"stagger":0.14,"rise":28};
+      // Start states live in the tween, never in CSS.
+      const ENTER = {
+        rise: [{ opacity: 0, y: MOTION.rise }, { opacity: 1, y: 0 }],
+        pop: [{ opacity: 0, scale: 0.86 }, { opacity: 1, scale: 1 }],
+        cut: [{ opacity: 0, scale: 1.18 }, { opacity: 1, scale: 1 }],
+        wipe: [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)" }],
+        type: [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)" }],
+      };
+      const tl = gsap.timeline({ paused: true });
+      function enter(selector, at) {
+        const [from, to] = ENTER[MOTION.enter];
+        tl.fromTo(selector, from, { ...to, duration: MOTION.dur, ease: MOTION.ease, stagger: MOTION.stagger }, at);
+      }
+      // Headings: typed or wiped on in the styles built around that, word by word everywhere else.
+      function heading(selector, at) {
+        if (!document.querySelector(selector)) return;
+        if (MOTION.enter === "type" || MOTION.enter === "wipe") tl.fromTo(selector, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.9, ease: MOTION.ease }, at);
+        else tl.fromTo(selector + " .wi", { yPercent: 115 }, { yPercent: 0, duration: 0.7, ease: "power3.out", stagger: 0.07 }, at);
+      }
+      const draw = (selector, at, duration = 0.9) => tl.fromTo(selector, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration, ease: "power2.inOut", stagger: 0.12 }, at);
+      // Scale only, no fade: a popped badge is at full colour from its first frame, so a
+      // contrast check that lands mid-pop does not read it as washed out.
+      const pop = (selector, at) => tl.fromTo(selector, { scale: 0 }, { scale: 1, duration: 0.5, ease: "back.out(1.8)", stagger: 0.12 }, at);
+
+      // Running through the whole video: a slow drift behind everything and a progress line.
+      tl.fromTo("#blob-a", { x: 0, y: 0 }, { x: 420, y: 260, duration: 34.7, ease: "none" }, 0);
+      tl.fromTo("#blob-b", { x: 0, y: 0 }, { x: -520, y: -300, duration: 34.7, ease: "none" }, 0);
+      tl.fromTo("#progress", { scaleX: 0 }, { scaleX: 1, duration: 34.7, ease: "none" }, 0);
+
+      // s1-title: 0s to 4.5s
+      tl.fromTo("#s1-title-stage", {"scale":1,"x":0,"y":0}, { ...{"scale":1.05,"x":0,"y":0}, duration: 4.5, ease: "sine.inOut" }, 0);
+      heading("#s1-title .reveal", 0.2);
+      if (document.querySelector("#s1-title .in")) enter("#s1-title .in", 0.5);
+      tl.fromTo("#s1-title-pic", { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 0.9, ease: "power3.inOut" }, 0.3);
+      tl.fromTo("#s1-title-pic img", { scale: 1.18 }, { scale: 1.04, duration: 4.5, ease: "none" }, 0);
+      if (document.querySelector("#s1-title .orn")) draw("#s1-title .orn circle", 0.1, 1.6);
+
+      // s2-stat: 4.5s to 9.5s
+      tl.fromTo("#s2-stat-stage", {"scale":1.05,"x":0,"y":0}, { ...{"scale":1,"x":0,"y":0}, duration: 5, ease: "sine.inOut" }, 4.5);
+      heading("#s2-stat .reveal", 4.7);
+      if (document.querySelector("#s2-stat .in")) enter("#s2-stat .in", 5);
+      tl.fromTo("#s2-stat .rule", { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "power3.out" }, 5.2);
+      pop("#s2-stat .tile", 5);
+      draw("#s2-stat .tile path", 5.2);
+      { const el = document.getElementById("s2-stat-number"); const n = { v: 0 };
+        const show = (v) => { const [w, f] = Math.abs(v).toFixed(0).split("."); el.textContent = "" + w + (f ? "." + f : ""); };
+        tl.to(n, { v: 25, duration: 1.4, ease: "power2.out", onUpdate: () => show(n.v) }, 4.8); }
+
+      // s3-chart: 9.5s to 16.6s
+      tl.fromTo("#s3-chart-stage", {"scale":1.02,"x":22,"y":0}, { ...{"scale":1.02,"x":-22,"y":0}, duration: 7.1, ease: "sine.inOut" }, 9.5);
+      heading("#s3-chart .reveal", 9.7);
+      if (document.querySelector("#s3-chart .in")) enter("#s3-chart .in", 10);
+      tl.fromTo("#s3-chart .bar", { scaleY: 0 }, { scaleY: 1, duration: 0.9, ease: "power3.out", stagger: 0.12 }, 10.3);
+      tl.fromTo("#s3-chart .name", { opacity: 0 }, { opacity: 1, duration: 0.4, stagger: 0.12 }, 10.3);
+      tl.fromTo("#s3-chart .value", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out", stagger: 0.12 }, 11);
+
+      // s4-steps: 16.6s to 23.5s
+      tl.fromTo("#s4-steps-stage", {"scale":1,"x":0,"y":12}, { ...{"scale":1.03,"x":0,"y":-8}, duration: 6.9, ease: "sine.inOut" }, 16.6);
+      heading("#s4-steps .reveal", 16.8);
+      if (document.querySelector("#s4-steps .in")) enter("#s4-steps .in", 17.1);
+      tl.fromTo("#s4-steps .step", { x: -70, opacity: 0 }, { x: 0, opacity: 1, duration: 0.7, ease: "power3.out", stagger: 0.45 }, 17.4);
+      tl.fromTo("#s4-steps .step b", { scale: 0 }, { scale: 1, duration: 0.5, ease: "back.out(2)", stagger: 0.45 }, 17.6);
+
+      // s5-quote: 23.5s to 29.7s
+      tl.fromTo("#s5-quote-stage", {"scale":1,"x":0,"y":0}, { ...{"scale":1.05,"x":0,"y":0}, duration: 6.2, ease: "sine.inOut" }, 23.5);
+      heading("#s5-quote .reveal", 23.7);
+      if (document.querySelector("#s5-quote .in")) enter("#s5-quote .in", 24);
+      pop("#s5-quote .mark", 23.6);
+
+      // s6-takeaway: 29.7s to 34.7s
+      tl.fromTo("#s6-takeaway-stage", {"scale":1.05,"x":0,"y":0}, { ...{"scale":1,"x":0,"y":0}, duration: 5, ease: "sine.inOut" }, 29.7);
+      heading("#s6-takeaway .reveal", 29.9);
+      if (document.querySelector("#s6-takeaway .in")) enter("#s6-takeaway .in", 30.2);
+      if (document.querySelector("#s6-takeaway .orn")) draw("#s6-takeaway .orn circle", 29.8, 1.6);
+
+      // Captions
+      tl.fromTo("#cap-0", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12, immediateRender: false }, 0.3);
+      tl.to("#cap-0", { autoAlpha: 0, duration: 0.12, immediateRender: false }, 1.235);
+      tl.fromTo("#cap-1", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12, immediateRender: false }, 1.355);
+      tl.to("#cap-1", { autoAlpha: 0, duration: 0.12, immediateRender: false }, 2.795);
+      tl.fromTo("#cap-2", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12, immediateRender: false }, 2.915);
+      tl.to("#cap-2", { autoAlpha: 0, duration: 0.12, immediateRender: false }, 4.08);
+      tl.fromTo("#cap-3", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12, immediateRender: false }, 4.8);
+      tl.to("#cap-3", { autoAlpha: 0, duration: 0.12, immediateRender: false }, 5.16);
+      tl.fromTo("#cap-4", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12, immediateRender: false }, 5.28);
+      tl.to("#cap-4", { autoAlpha: 0, duration: 0.12, immediateRender: false }, 7.72);
+      tl.fromTo("#cap-5", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12, immediateRender: false }, 7.84);
+      tl.to("#cap-5", { autoAlpha: 0, duration: 0.12, immediateRender: false }, 9.08);
+      tl.fromTo("#cap-6", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12, immediateRender: false }, 9.8);
+      tl.to("#cap-6", { autoAlpha: 0, duration: 0.12, immediateRender: false }, 12.43);
+      tl.fromTo("#cap-7", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12, immediateRender: false }, 12.55);
+      tl.to("#cap-7", { autoAlpha: 0, duration: 0.12, immediateRender: false }, 12.847);
+      tl.fromTo("#cap-8", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12, immediateRender: false }, 12.967);
+      tl.to("#cap-8", { autoAlpha: 0, duration: 0.12, immediateRender: false }, 15.43);
+      tl.fromTo("#cap-9", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12, immediateRender: false }, 15.55);
+      tl.to("#cap-9", { autoAlpha: 0, duration: 0.12, immediateRender: false }, 16.18);
+      tl.fromTo("#cap-10", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12, immediateRender: false }, 16.9);
+      tl.to("#cap-10", { autoAlpha: 0, duration: 0.12, immediateRender: false }, 18.431);
+      tl.fromTo("#cap-11", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12, immediateRender: false }, 18.551);
+      tl.to("#cap-11", { autoAlpha: 0, duration: 0.12, immediateRender: false }, 19.777);
+      tl.fromTo("#cap-12", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12, immediateRender: false }, 19.897);
+      tl.to("#cap-12", { autoAlpha: 0, duration: 0.12, immediateRender: false }, 21.306);
+      tl.fromTo("#cap-13", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12, immediateRender: false }, 21.426);
+      tl.to("#cap-13", { autoAlpha: 0, duration: 0.12, immediateRender: false }, 23.08);
+      tl.fromTo("#cap-14", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12, immediateRender: false }, 23.8);
+      tl.to("#cap-14", { autoAlpha: 0, duration: 0.12, immediateRender: false }, 25.68);
+      tl.fromTo("#cap-15", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12, immediateRender: false }, 25.8);
+      tl.to("#cap-15", { autoAlpha: 0, duration: 0.12, immediateRender: false }, 27.48);
+      tl.fromTo("#cap-16", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12, immediateRender: false }, 27.6);
+      tl.to("#cap-16", { autoAlpha: 0, duration: 0.12, immediateRender: false }, 29.28);
+      tl.fromTo("#cap-17", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12, immediateRender: false }, 30);
+      tl.to("#cap-17", { autoAlpha: 0, duration: 0.12, immediateRender: false }, 31.143);
+      tl.fromTo("#cap-18", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12, immediateRender: false }, 31.263);
+      tl.to("#cap-18", { autoAlpha: 0, duration: 0.12, immediateRender: false }, 31.492);
+      tl.fromTo("#cap-19", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12, immediateRender: false }, 31.612);
+      tl.to("#cap-19", { autoAlpha: 0, duration: 0.12, immediateRender: false }, 32.45);
+      tl.fromTo("#cap-20", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12, immediateRender: false }, 32.57);
+      tl.to("#cap-20", { autoAlpha: 0, duration: 0.12, immediateRender: false }, 33.888);
+      tl.fromTo("#cap-21", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12, immediateRender: false }, 34.008);
+      tl.to("#cap-21", { autoAlpha: 0, duration: 0.12, immediateRender: false }, 34.28);
+
+      // Cuts
+      tl.fromTo("#sweep-b", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, transformOrigin: "0% 50%", duration: 0.3, ease: "power3.in" }, 4.1);
+      tl.fromTo("#sweep-a", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, transformOrigin: "0% 50%", duration: 0.3, ease: "power3.in" }, 4.2);
+      tl.fromTo("#sweep-a", { scaleX: 1, transformOrigin: "100% 50%" }, { scaleX: 0, transformOrigin: "100% 50%", duration: 0.34, ease: "power3.out", immediateRender: false }, 4.5);
+      tl.fromTo("#sweep-b", { scaleX: 1, transformOrigin: "100% 50%" }, { scaleX: 0, transformOrigin: "100% 50%", duration: 0.34, ease: "power3.out", immediateRender: false }, 4.6);
+      tl.fromTo("#sweep-b", { scaleX: 0, transformOrigin: "100% 50%" }, { scaleX: 1, transformOrigin: "100% 50%", duration: 0.3, ease: "power3.in", immediateRender: false }, 9.1);
+      tl.fromTo("#sweep-a", { scaleX: 0, transformOrigin: "100% 50%" }, { scaleX: 1, transformOrigin: "100% 50%", duration: 0.3, ease: "power3.in", immediateRender: false }, 9.2);
+      tl.fromTo("#sweep-a", { scaleX: 1, transformOrigin: "0% 50%" }, { scaleX: 0, transformOrigin: "0% 50%", duration: 0.34, ease: "power3.out", immediateRender: false }, 9.5);
+      tl.fromTo("#sweep-b", { scaleX: 1, transformOrigin: "0% 50%" }, { scaleX: 0, transformOrigin: "0% 50%", duration: 0.34, ease: "power3.out", immediateRender: false }, 9.6);
+      tl.fromTo("#sweep-b", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, transformOrigin: "0% 50%", duration: 0.3, ease: "power3.in", immediateRender: false }, 16.2);
+      tl.fromTo("#sweep-a", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, transformOrigin: "0% 50%", duration: 0.3, ease: "power3.in", immediateRender: false }, 16.3);
+      tl.fromTo("#sweep-a", { scaleX: 1, transformOrigin: "100% 50%" }, { scaleX: 0, transformOrigin: "100% 50%", duration: 0.34, ease: "power3.out", immediateRender: false }, 16.6);
+      tl.fromTo("#sweep-b", { scaleX: 1, transformOrigin: "100% 50%" }, { scaleX: 0, transformOrigin: "100% 50%", duration: 0.34, ease: "power3.out", immediateRender: false }, 16.7);
+      tl.fromTo("#sweep-b", { scaleX: 0, transformOrigin: "100% 50%" }, { scaleX: 1, transformOrigin: "100% 50%", duration: 0.3, ease: "power3.in", immediateRender: false }, 23.1);
+      tl.fromTo("#sweep-a", { scaleX: 0, transformOrigin: "100% 50%" }, { scaleX: 1, transformOrigin: "100% 50%", duration: 0.3, ease: "power3.in", immediateRender: false }, 23.2);
+      tl.fromTo("#sweep-a", { scaleX: 1, transformOrigin: "0% 50%" }, { scaleX: 0, transformOrigin: "0% 50%", duration: 0.34, ease: "power3.out", immediateRender: false }, 23.5);
+      tl.fromTo("#sweep-b", { scaleX: 1, transformOrigin: "0% 50%" }, { scaleX: 0, transformOrigin: "0% 50%", duration: 0.34, ease: "power3.out", immediateRender: false }, 23.6);
+      tl.fromTo("#sweep-b", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, transformOrigin: "0% 50%", duration: 0.3, ease: "power3.in", immediateRender: false }, 29.3);
+      tl.fromTo("#sweep-a", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, transformOrigin: "0% 50%", duration: 0.3, ease: "power3.in", immediateRender: false }, 29.4);
+      tl.fromTo("#sweep-a", { scaleX: 1, transformOrigin: "100% 50%" }, { scaleX: 0, transformOrigin: "100% 50%", duration: 0.34, ease: "power3.out", immediateRender: false }, 29.7);
+      tl.fromTo("#sweep-b", { scaleX: 1, transformOrigin: "100% 50%" }, { scaleX: 0, transformOrigin: "100% 50%", duration: 0.34, ease: "power3.out", immediateRender: false }, 29.8);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

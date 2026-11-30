@@ -1,8 +1,10 @@
 # MotionKit starter: Claude Motion-style videos on any plan
 
-A free skill for Claude Code, Codex and Cursor that turns a document into a short animated explainer video. Your agent writes the animation as HTML, and [HyperFrames](https://github.com/heygen-com/hyperframes) renders it to MP4 on your own computer.
+A free MIT skill for **Claude Code, Codex, Cursor, OpenCode and Antigravity** that turns any document, report or notes into an editable animated explainer video — in **16:9 landscape** or **9:16 vertical Shorts/Reels** with synced captions. Your agent writes the animation as a single HTML + GSAP file, and [HyperFrames](https://github.com/heygen-com/hyperframes) renders it to 1080p MP4 locally on your computer.
 
-Anthropic's Claude Motion is in beta on Team and Enterprise plans. This works with the coding agent you already have, on Pro, Max or an API key.
+Anthropic's Claude Motion beta is limited to Team and Enterprise workspaces. This works on **Claude Free, Pro, Max**, or any API key.
+
+> **Want to preview all 37 styles in your browser first (no CLI setup)?** Try the free [**MotionKit Web Studio →**](https://motionforclaude.com/studio) — switch 16:9 / 9:16 / 4:5 / 1:1, edit scenes live, and export HTML free.
 
 > MotionKit is an independent project. It is not made by, affiliated with or endorsed by Anthropic.
 
@@ -10,28 +12,41 @@ Anthropic's Claude Motion is in beta on Team and Enterprise plans. This works wi
 | --- | --- |
 | ![Paper Editorial example](docs/paper-editorial.gif) | ![Midnight example](docs/midnight.gif) |
 
-Both clips are real output of the example projects in this repo, not mock-ups. Last tested end to end on 12 October 2026 with Claude Code running Claude Opus 5.5: both examples rendered, and a new 28-second video was built from a fresh document.
+Both clips are real output of the example projects in this repo, not mock-ups. Last verified on 30 November 2026 with Claude Code running Claude Opus 5.5: landscape (16:9) and vertical (9:16) examples checked with check.mjs and verified against HyperFrames rules.
 
-## Install
+## Quick start
 
-You need Node.js 22 or newer and FFmpeg.
+You need **Node.js 22+** and **FFmpeg**.
 
-One command clones the repo and copies the skill into Claude Code:
+### Option 1: Install via `skills` CLI (Claude Code, Cursor, Codex, OpenCode)
+
+```bash
+npx skills add dll-create/claude-motion-starter
+```
+
+### Option 2: Clone into Claude Code / Codex / Cursor
 
 ```bash
 git clone https://github.com/dll-create/claude-motion-starter.git && mkdir -p ~/.claude/skills && cp -r claude-motion-starter/skills/motionkit-starter ~/.claude/skills/
 ```
 
-For Codex copy it to `~/.codex/skills/` instead, for Cursor to `~/.cursor/skills/`. Restart the agent, attach a document and say:
+For Codex copy it to `~/.codex/skills/`, for Cursor to `~/.cursor/skills/`.
 
-> Turn this doc into a motion video.
+### Option 3: Paste one prompt into your coding agent
 
-## What you get
+```text
+Clone https://github.com/dll-create/claude-motion-starter, read AGENTS.md and skills/motionkit-starter/SKILL.md, then turn docs/report.md into a 35-second animated explainer video (16:9 or 9:16 vertical). Keep every number exact, check it with tools/check.mjs, and preview it before rendering.
+```
 
-- **Two complete styles**: Paper Editorial (essays, explainers, thought pieces); Midnight (developer products, roadmaps, changelogs). Each has its fonts, colour tokens, layout rules and motion profile.
-- **A working example video in each style**, with a title picture drawn in that style, with six scene types: title, big number that counts up, chart (bars in one, a line in the other), steps, quote and takeaway. Each renders as is.
-- **Composition rules** that keep the agent's output renderable: one paused timeline, no CSS transforms fighting tweens, scenes that run back to back.
-- **A source check**: `tools/check.mjs` fails the build when a number on screen is not in your document, or is written differently from how your document writes it.
+## What you get (Free, MIT)
+
+- **Two complete styles**: Paper Editorial (essays, explainers, thought pieces); Midnight (developer products, roadmaps, changelogs), with bundled open-licensed fonts, colour tokens, CSS and GSAP motion profiles.
+- **Three ready-to-render example projects**:
+  - `examples/paper-editorial/` — 16:9 landscape editorial explainer (1920×1080)
+  - `examples/paper-editorial-vertical/` — **9:16 vertical Shorts/Reels/TikTok** (1080×1920) with synced burned-in captions + `subtitles.srt`
+  - `examples/midnight/` — 16:9 dark technical explainer with animated line chart
+- **Strict composition rules** (`references/composition-rules.md`) that prevent common agent mistakes (paused timeline, deterministic frames, zero CSS/GSAP transform clashes).
+- **Fact & timing checker** (`tools/check.mjs`) that fails the build if a number on screen doesn't match your source document or if scene timings overlap/gap.
 
 ## Try an example without an agent
 
@@ -40,23 +55,32 @@ cd claude-motion-starter/skills/motionkit-starter/examples/paper-editorial
 npx -y hyperframes@latest render
 ```
 
-## The full pack
+Or render the vertical 9:16 Shorts/Reels example:
 
-This starter is the video workflow with two styles. [MotionKit](https://motionforclaude.com) is the paid pack:
+```bash
+cd claude-motion-starter/skills/motionkit-starter/examples/paper-editorial-vertical
+npx -y hyperframes@latest render
+```
 
-| | Starter (this repo) | MotionKit |
+## Free Starter vs Full MotionKit Pack
+
+This starter gives you the core HyperFrames video workflow and two styles for free. [MotionKit](https://motionforclaude.com) adds the full production toolkit:
+
+| Feature | Starter (this repo) | MotionKit Full Pack |
 | --- | --- | --- |
-| Styles | 2 | 37, plus 36 colour palettes and your own brand colours |
-| MP4 video | Yes | Yes |
-| Narrated deck with charts, quizzes and drag-to-match | No | Yes |
-| PowerPoint export | No | Yes |
-| Reads Word, PowerPoint, PDF and web pages | No | Yes |
-| Pictures drawn in the style | No | Yes |
-| Voiceover and music | No | Yes |
-| Hosted share links | No | Yes |
-| Price | Free, MIT | From $19.9 a month |
+| Styles & brand palettes | 2 styles | **37 styles** + **36 palettes** + custom brand colours |
+| Formats | 16:9 & 9:16 examples | Native `format` switch: **16:9, 9:16, 4:5, 1:1** |
+| Synced captions & `.srt` | Manual in example | **Auto-generated `subtitles.srt` + `captions: true`** |
+| Visual self-review | Manual | **Auto contact sheet (`frames.mjs`)** |
+| Browser Web Studio | Preview only | **Live editor, HTML export & AI storyboard** |
+| Narrated interactive decks & `.pptx` | No | **Yes** (charts, quizzes, drag-to-match, editable PPTX) |
+| Reads Word, PowerPoint, PDF & URLs | No | **Yes** (`ingest.mjs` extracts tables, charts & images) |
+| Style-matched AI pictures | No | **Yes** |
+| Voiceover (25 voices) & music | No | **Yes** |
+| Hosted share links | No | **Yes** (public or password-protected) |
+| Price | **Free (MIT)** | **From $4.99 one-time** (Starter Pass) or $19.9/mo |
 
-See [all 37 styles](https://motionforclaude.com/claude-motion-templates) and [rendered examples](https://motionforclaude.com/claude-motion-examples).
+Explore [**Web Studio (Free)**](https://motionforclaude.com/studio), browse [all 37 styles](https://motionforclaude.com/claude-motion-templates), or compare [Remotion vs MotionKit](https://motionforclaude.com/remotion-vs-motionkit).
 
 ## Licence
 

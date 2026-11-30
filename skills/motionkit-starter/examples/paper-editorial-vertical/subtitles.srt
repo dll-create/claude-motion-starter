@@ -1,0 +1,87 @@
+1
+00:00:00,300 --> 00:00:01,355
+Why short meetings win.
+
+2
+00:00:01,355 --> 00:00:02,915
+What one team learned from cutting
+
+3
+00:00:02,915 --> 00:00:04,200
+every meeting to 25 minutes.
+
+4
+00:00:04,800 --> 00:00:05,280
+25min.
+
+5
+00:00:05,280 --> 00:00:07,840
+The new default length for every
+
+6
+00:00:07,840 --> 00:00:09,200
+recurring meeting
+
+7
+00:00:09,800 --> 00:00:12,550
+Hours in meetings per person, per
+
+8
+00:00:12,550 --> 00:00:12,967
+week.
+
+9
+00:00:12,967 --> 00:00:15,550
+Jan is 14, Feb is 12, Mar is 9,
+
+10
+00:00:15,550 --> 00:00:16,300
+Apr is 7.
+
+11
+00:00:16,900 --> 00:00:18,551
+What changed: Agenda in the
+
+12
+00:00:18,551 --> 00:00:19,897
+invite, or no meeting.
+
+13
+00:00:19,897 --> 00:00:21,426
+One decision per meeting.
+
+14
+00:00:21,426 --> 00:00:23,200
+Notes posted within the hour.
+
+15
+00:00:23,800 --> 00:00:25,800
+We stopped meeting to find out
+
+16
+00:00:25,800 --> 00:00:27,600
+what the meeting was about.
+
+17
+00:00:27,600 --> 00:00:29,400
+— Team retrospective, April
+
+18
+00:00:30,000 --> 00:00:31,263
+Shorter by default, longer on
+
+19
+00:00:31,263 --> 00:00:31,612
+request.
+
+20
+00:00:31,612 --> 00:00:32,570
+Start with 25 minutes.
+
+21
+00:00:32,570 --> 00:00:34,008
+Ask for more only when the agenda
+
+22
+00:00:34,008 --> 00:00:34,400
+needs it.

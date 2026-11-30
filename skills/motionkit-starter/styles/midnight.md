@@ -18,13 +18,13 @@ These files are in `examples/midnight/fonts/`. Copying the example folder brings
   font-family: "Inter";
   font-weight: 700;
   font-style: normal;
-  src: url("fonts/inter-latin-700-normal.woff2") format("woff2");
+  src: url("/fonts/inter-latin-700-normal.woff2") format("woff2"), url("fonts/inter-latin-700-normal.woff2") format("woff2");
 }
 @font-face {
   font-family: "Inter";
   font-weight: 400;
   font-style: normal;
-  src: url("fonts/inter-latin-400-normal.woff2") format("woff2");
+  src: url("/fonts/inter-latin-400-normal.woff2") format("woff2"), url("fonts/inter-latin-400-normal.woff2") format("woff2");
 }
 ```
 
